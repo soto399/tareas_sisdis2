@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package cyber;  // Asegúrate de que el paquete coincida con el de tu proyecto Go
+
+// carpeta go_package ajustada para que coincida con la estructura del proyecto
+option go_package = "Lab2/proto;cyber";
+
+// Servicio que el broker va a exponer para interactuar con los productores y consumidores
+service BrokerService {
+    // Recibe una oferta de un productor
+    rpc SendOffer (Offer) returns (Response);
+
+    // Permite a los consumidores consultar su historial de ofertas
+    rpc GetHistory (HistoryRequest) returns (HistoryResponse);
+
+    // Registro de productores antes de enviar ofertas
+    rpc RegisterProducer (RegisterRequest) returns (RegisterResponse);
+
+    // Envía la oferta a todos los nodos de la base de datos
+    rpc SendOfferToNodes (Offer) returns (Response);
+}
+
+// Definición del mensaje de oferta
+message Offer {
+    string offer_id = 1;  // Identificador único de la oferta
+    string producer_id = 2; // Identificador del productor (para registro/idempotencia)
+    string store = 3;     // Tienda que ofrece el producto
+    string category = 4;  // Categoría del producto
+    string product = 5;   // Nombre del producto
+    double price = 6;     // Precio del producto
+    int32 stock = 7;      // Stock disponible del producto
+    string date = 8;      // Fecha de creación de la oferta
+}
+
+// Respuesta del servicio de oferta
+message Response {
+    string message = 1;   // Mensaje de confirmación
+}
+
+// Definición de la solicitud para consultar el historial de ofertas de un consumidor
+message HistoryRequest {
+    string consumer_id = 1;  // Identificador del consumidor que hace la solicitud
+}
+
+// Mensajes para registro de productores
+message RegisterRequest {
+    string producer_id = 1;
+    string store = 2;
+}
+
+message RegisterResponse {
+    bool ok = 1;
+    string message = 2;
+}
+
+// Respuesta que devuelve el historial de ofertas al consumidor
+message HistoryResponse {
+    repeated Offer offers = 1;  // Lista de ofertas que corresponden al historial del consumidor
+}
